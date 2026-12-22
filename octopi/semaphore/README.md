@@ -33,13 +33,8 @@ Change the stack here and let Dockhand sync it. Do not edit it in Dockhand.
 
 ## Open it
 
-It listens only on octopi. From your PC:
-
-```
-ssh -L 3000:127.0.0.1:3000 octoprint
-```
-
-Then open http://localhost:3000 and sign in as `admin`.
+<https://semaphore.ra.mad>, then sign in as `admin`. It is reached through
+[the gateway](../gateway/README.md), which must be deployed first.
 
 ## Limits
 

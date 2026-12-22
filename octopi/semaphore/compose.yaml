@@ -5,9 +5,8 @@ name: semaphore
 services:
   semaphore:
     image: semaphoreui/semaphore:v2.20.26
-    # Only octopi itself can reach it. Use an SSH tunnel (see README.md).
-    ports:
-      - "127.0.0.1:3000:3000"
+    # No published port: the gateway stack reaches it on the proxy network.
+    networks: [proxy]
     environment:
       SEMAPHORE_DB_DIALECT: sqlite
       SEMAPHORE_ADMIN: admin
@@ -37,6 +36,11 @@ services:
           create_host_path: false
     mem_limit: 512m
     restart: unless-stopped
+
+networks:
+  proxy:
+    # Created by octopi/gateway.
+    external: true
 
 volumes:
   data:

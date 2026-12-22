@@ -21,5 +21,6 @@ when there is another reason to change it. Nothing new goes there.
 
 | Stack | Managed by Dockhand |
 | --- | --- |
-| [octopi/semaphore](octopi/semaphore/README.md) | not deployed yet |
+| [octopi/gateway](octopi/gateway/README.md) | not deployed yet |
+| [octopi/semaphore](octopi/semaphore/README.md) | yes |
 | [octopi/octoprint](octopi/octoprint/README.md) | not yet |

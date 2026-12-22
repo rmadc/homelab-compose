@@ -1,0 +1,69 @@
+# The front door of octopi: the only container that publishes HTTPS.
+# The Caddyfile is inline because this stack is deployed through a remote agent,
+# where a file mounted from the repository is not on the host.
+name: gateway
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    ports:
+      - "443:443"
+    # HOME uses host networking, so it is reached through the host.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      # Caddy's own certificate authority and certificates.
+      - data:/data
+      - config:/config
+    networks: [proxy]
+    mem_limit: 128m
+    restart: unless-stopped
+
+networks:
+  proxy:
+    # Other stacks join this network to be reachable.
+    name: proxy
+
+volumes:
+  data:
+  config:
+
+configs:
+  caddyfile:
+    content: |
+      {
+        # Port 80 belongs to OctoPrint: no redirect from HTTP.
+        auto_https disable_redirects
+        servers {
+          protocols h1 h2
+        }
+        # Long lifetimes, so a browser exception stays valid for a year.
+        pki {
+          ca local {
+            intermediate_lifetime 1825d
+          }
+        }
+      }
+
+      (own_cert) {
+        tls {
+          issuer internal {
+            lifetime 8760h
+          }
+        }
+      }
+
+      nexus.ra.mad {
+        import own_cert
+        reverse_proxy host.docker.internal:32127 {
+          # Events are a live stream.
+          flush_interval -1
+        }
+      }
+
+      semaphore.ra.mad {
+        import own_cert
+        reverse_proxy semaphore:3000
+      }
