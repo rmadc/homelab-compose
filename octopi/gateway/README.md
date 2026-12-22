@@ -27,4 +27,4 @@ network. Port 443 must be free.
 ## Add a site
 
 Join the service to the external network `proxy`, add a block to the Caddyfile
-in `compose.yaml`, and redeploy this stack.
+in `caddy/Caddyfile`, and sync this stack. Caddy reloads by itself.
