@@ -10,6 +10,7 @@ Ask what deploys it.
 | Repository | Deployed by | Contains |
 | --- | --- | --- |
 | `homelab-compose` (this one) | Dockhand | Compose stacks |
+| `homelab-terraform` (private) | Terraform | settings of services that have an API |
 | `homelab-k8s` | Argo CD | what runs in the cluster |
 | `homelab-ansible` (private) | Ansible | setup of the machines Ansible manages |
 | `nixos-config` | its own rebuild | host configuration of the other machines |
