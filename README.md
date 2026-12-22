@@ -1,0 +1,25 @@
+# Homelab Compose stacks
+
+Compose stacks for the homelab, one folder per stack: `<host>/<stack>/`. A stack
+here is meant to be deployed from this repository by Dockhand.
+
+## Where things go
+
+Ask what deploys it.
+
+| Repository | Deployed by | Contains |
+| --- | --- | --- |
+| `homelab-compose` (this one) | Dockhand | Compose stacks |
+| `homelab-k8s` | Argo CD | what runs in the cluster |
+| `homelab-ansible` (private) | Ansible | setup of the machines Ansible manages |
+| `nixos-config` | its own rebuild | host configuration of the other machines |
+
+`nixos-config` still holds older stacks under `containers/`. Each one moves here
+when there is another reason to change it. Nothing new goes there.
+
+## Stacks
+
+| Stack | Managed by Dockhand |
+| --- | --- |
+| [octopi/semaphore](octopi/semaphore/README.md) | not deployed yet |
+| [octopi/octoprint](octopi/octoprint/README.md) | not yet |

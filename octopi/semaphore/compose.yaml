@@ -1,0 +1,43 @@
+# Semaphore on octopi: runs the Ansible playbooks for the cluster nodes.
+# Deployed from git by Dockhand (stack name "semaphore"). See README.md.
+name: semaphore
+
+services:
+  semaphore:
+    image: semaphoreui/semaphore:v2.20.26
+    # Only octopi itself can reach it. Use an SSH tunnel (see README.md).
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      SEMAPHORE_DB_DIALECT: sqlite
+      SEMAPHORE_ADMIN: admin
+      SEMAPHORE_ADMIN_NAME: Admin
+      SEMAPHORE_ADMIN_EMAIL: admin@localhost
+      SEMAPHORE_ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+      # Encrypts the SSH keys and vault passwords in the database. Losing it
+      # loses them.
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION_FILE: /run/secrets/access_key
+      # octopi has 1.8 GB of RAM and other workloads: one job at a time.
+      SEMAPHORE_MAX_PARALLEL_TASKS: "1"
+    volumes:
+      - data:/var/lib/semaphore
+      - config:/etc/semaphore
+      # Secrets live on octopi, not in git. A missing file stops the deploy.
+      - type: bind
+        source: /var/lib/semaphore-secrets/admin_password
+        target: /run/secrets/admin_password
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /var/lib/semaphore-secrets/access_key
+        target: /run/secrets/access_key
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 512m
+    restart: unless-stopped
+
+volumes:
+  data:
+  config:

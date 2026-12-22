@@ -1,0 +1,35 @@
+name: octoprint
+
+services:
+  octoprint:
+    image: octoprint/octoprint:1.11.8
+    ports:
+      - "80:80"
+    volumes:
+      - octoprint-data:/octoprint
+      - /dev:/host-dev:ro
+      # Short second mount for the webcam: mjpg-streamer truncates long device
+      # paths, so /host-dev/video0 fails with "No such file or directory".
+      - /dev:/hd:ro
+    environment:
+      ENABLE_MJPG_STREAMER: "true"
+      # Logitech C270. It compresses to MJPG itself, so no -y.
+      MJPG_STREAMER_INPUT: "-n -r 1280x720"
+      CAMERA_DEV: /hd/v4l/by-id/usb-046d_0825_6B771F40-video-index0
+    device_cgroup_rules:
+      - "c 166:* rw"
+      - "c 81:* rw"
+    # Camera watchdog. mjpg-streamer can stay alive after the webcam drops off
+    # USB, so kill it when it stops serving frames. The image's supervisor then
+    # starts it again; OctoPrint and any print keep running.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS -m 10 -o /dev/null 'http://localhost:8080/?action=snapshot' || kill $$(pidof mjpg_streamer)
+      interval: 30s
+      timeout: 20s
+    restart: unless-stopped
+
+volumes:
+  octoprint-data:
+    name: octoprint-data
