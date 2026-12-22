@@ -41,7 +41,12 @@ configs:
         }
         # Long lifetimes, so a browser exception stays valid for a year.
         pki {
-          ca local {
+          # Its own name. Caddy's default name is the same on every install,
+          # and a browser that trusts another Caddy rejects this one.
+          ca octopi {
+            name "octopi gateway"
+            root_cn "octopi gateway root"
+            intermediate_cn "octopi gateway intermediate"
             intermediate_lifetime 1825d
           }
         }
@@ -50,6 +55,7 @@ configs:
       (own_cert) {
         tls {
           issuer internal {
+            ca octopi
             lifetime 8760h
           }
         }
