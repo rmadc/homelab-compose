@@ -1,0 +1,30 @@
+# Metrics of the homelab machines, on INTELi7. Prometheus checks its config
+# every 30 seconds and reloads it, so a change needs only a sync.
+name: prometheus-lab
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      # The first two are the defaults of the image; setting any replaces them.
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --config.auto-reload
+      - --config.auto-reload-interval=30s
+    ports:
+      # Reachable only from this machine.
+      - "127.0.0.1:9090:9090"
+    volumes:
+      # The folder, not the file: a replaced file would leave a file mount behind.
+      - ./config:/etc/prometheus:ro
+      - data:/prometheus
+    restart: unless-stopped
+
+  # Exporter: publishes Linux system metrics on port 9100. A practice target,
+  # it does not report the real INTELi7 host.
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+
+volumes:
+  data:

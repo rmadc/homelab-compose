@@ -1,0 +1,52 @@
+global:
+  # How often Prometheus collects metrics.
+  scrape_interval: 15s
+
+scrape_configs:
+  # Prometheus exposes its own metrics at /metrics.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: node
+    static_configs:
+      # The Compose service name works as the hostname.
+      - targets: ["node-exporter:9100"]
+
+  # Real machines. Each runs node_exporter on port 9100, open only to INTELi7.
+  - job_name: machines
+    static_configs:
+      - targets: ["192.168.1.81:9100"]
+        labels:
+          host: octopi
+      - targets: ["192.168.1.43:9100"]
+        labels:
+          host: RAPTOP
+      - targets: ["192.168.1.48:9100"]
+        labels:
+          host: naked
+      - targets: ["192.168.1.52:9100"]
+        labels:
+          host: candy
+      - targets: ["192.168.1.50:9100"]
+        labels:
+          host: pitufa
+
+  # Windows PCs. windows_exporter listens on port 9182, open only to INTELi7.
+  - job_name: windows
+    static_configs:
+      - targets: ["192.168.1.37:9182"]
+        labels:
+          host: INTEL
+      - targets: ["192.168.1.38:9182"]
+        labels:
+          host: THINKPAD
+
+  # The log stack on this PC. Prometheus runs in Docker, so it reaches the
+  # published ports through host.docker.internal.
+  - job_name: loki
+    static_configs:
+      - targets: ["host.docker.internal:3100"]
+  - job_name: grafana
+    static_configs:
+      - targets: ["host.docker.internal:3000"]
