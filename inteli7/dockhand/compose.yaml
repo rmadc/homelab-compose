@@ -1,0 +1,12 @@
+name: dockhand
+services:
+  dockhand:
+    image: fnsys/dockhand:v1.0.61
+    restart: unless-stopped
+    ports:
+      - "${DOCKHAND_BIND_ADDRESS:-127.0.0.1}:3002:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - dockhand-data:/app/data
+volumes:
+  dockhand-data:
