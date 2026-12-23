@@ -25,4 +25,3 @@ when there is another reason to change it. Nothing new goes there.
 | [octopi/gateway](octopi/gateway/README.md) | not deployed yet |
 | [octopi/semaphore](octopi/semaphore/README.md) | yes |
 | [octopi/octoprint](octopi/octoprint/README.md) | not yet |
-| [inteli7/prometheus](inteli7/prometheus/README.md) | not deployed yet |
