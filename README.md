@@ -3,6 +3,10 @@
 Compose stacks for the homelab, one folder per stack: `<host>/<stack>/`. A stack
 here is meant to be deployed from this repository by Dockhand.
 
+Change a stack here and let Dockhand sync it; do not edit it in Dockhand. When
+moving a running stack, keep its project and volume names: under new names it
+starts with empty volumes.
+
 ## Where things go
 
 Ask what deploys it.
