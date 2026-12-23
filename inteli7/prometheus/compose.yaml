@@ -1,0 +1,21 @@
+# Prometheus lab on INTELi7 with Docker Desktop.
+name: prometheus-lab
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # Whichever comes first.
+      - --storage.tsdb.retention.time=1y
+      - --storage.tsdb.retention.size=30GB
+    ports:
+      # Reachable only from this machine.
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - data:/prometheus
+
+volumes:
+  data:
