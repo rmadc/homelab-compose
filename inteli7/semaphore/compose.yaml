@@ -1,0 +1,42 @@
+# Semaphore on INTELi7: a trial beside the one on octopi, to compare run times.
+# Deployed by deploy.ps1. See README.md.
+name: semaphore
+
+services:
+  semaphore:
+    image: semaphoreui/semaphore:v2.20.26
+    ports:
+      # Reachable only from this machine.
+      - "127.0.0.1:3003:3000"
+    environment:
+      SEMAPHORE_DB_DIALECT: sqlite
+      SEMAPHORE_ADMIN: admin
+      SEMAPHORE_ADMIN_NAME: Admin
+      SEMAPHORE_ADMIN_EMAIL: admin@localhost
+      SEMAPHORE_ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+      # Encrypts the SSH keys and vault passwords in the database. Losing it
+      # loses them.
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION_FILE: /run/secrets/access_key
+      SEMAPHORE_MAX_PARALLEL_TASKS: "1"
+    volumes:
+      - data:/var/lib/semaphore
+      - config:/etc/semaphore
+      # Secrets live on this PC, not in git. A missing file stops the start.
+      - type: bind
+        source: ${USERPROFILE}/.config/semaphore-secrets/admin_password
+        target: /run/secrets/admin_password
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${USERPROFILE}/.config/semaphore-secrets/access_key
+        target: /run/secrets/access_key
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 1g
+    restart: unless-stopped
+
+volumes:
+  data:
+  config:
