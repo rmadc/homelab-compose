@@ -46,6 +46,7 @@ if (-not (Test-Path $keyFile)) {
     Set-Content $keyFile ([Convert]::ToBase64String($bytes)) -NoNewline
 }
 
+Write-Output "Copying $commit to $Destination"
 New-Item -ItemType Directory -Force $Destination | Out-Null
 Get-ChildItem $Destination -Force | Where-Object Name -ne 'deploys.log' | Remove-Item -Recurse -Force
 
@@ -60,7 +61,9 @@ $hashes = Get-ChildItem -File -Force | Sort-Object Name | ForEach-Object { '{0} 
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 Set-Content DEPLOYED (@("commit $commit", "deployed $stamp") + $hashes)
 
+Write-Output 'Starting the container. The first time, it downloads about 1.5 GB.'
 docker compose up -d
 $result = $LASTEXITCODE
 Add-Content deploys.log "$stamp $commit exit=$result"
 if ($result) { throw 'docker compose failed.' }
+Write-Output 'Done: http://localhost:3003 (give it half a minute)'
