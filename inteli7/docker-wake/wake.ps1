@@ -12,6 +12,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $probe = 'wake-check'
 
+function Write-Step($text) { Write-Host ("{0:HH:mm:ss} {1}" -f (Get-Date), $text) }
+
 # Runs a command with a time limit. A stuck network never answers.
 function Invoke-Limited([string]$File, [string[]]$Arguments, [int]$Seconds) {
     $out = New-TemporaryFile
@@ -49,7 +51,9 @@ function Get-SleepLength {
 
 function Write-Result($text) {
     $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-    Add-Content $Log "$stamp slept=$(Get-SleepLength) $text"
+    $line = "$stamp slept=$(Get-SleepLength) $text"
+    Add-Content $Log $line
+    Write-Step "Logged: $line"
 }
 
 try {
@@ -57,6 +61,7 @@ try {
         Write-Result 'result=docker-off'
         return
     }
+    Write-Step 'Trying to create a Docker network (up to a minute)'
     if (Test-Network) {
         Write-Result 'result=ok'
         return
@@ -69,17 +74,24 @@ try {
     # Listing still works while the network is stuck. Containers without a
     # restart policy would otherwise stay stopped.
     $running = (Invoke-Limited docker @('ps', '--quiet') 30).Output
+    # Logged before the restart, so a run that is interrupted still leaves a line.
+    Write-Result 'result=jammed action=restarting'
 
+    Write-Step "Stuck. $($running.Count) containers are running. Stopping Docker Desktop (up to 2 minutes)"
     Invoke-Limited docker @('desktop', 'stop') 120 | Out-Null
+    Write-Step 'Shutting down WSL (up to 2 minutes)'
     if ((Invoke-Limited wsl @('--shutdown') 120).TimedOut) {
         Write-Result 'result=jammed action=wsl-shutdown-hung recovered=no'
         (New-Object -ComObject WScript.Shell).Popup(
             'The WSL network is stuck and WSL does not shut down. Reboot the PC.', 0, 'docker-wake', 48) | Out-Null
         return
     }
+    Write-Step 'Starting Docker Desktop (up to 5 minutes)'
     Invoke-Limited docker @('desktop', 'start') 300 | Out-Null
+    Write-Step 'Starting the containers that were running'
     if ($running) { Invoke-Limited docker (@('start') + $running) 180 | Out-Null }
 
+    Write-Step 'Trying the network again'
     $recovered = (Test-Network) ? 'yes' : 'no'
     Write-Result "result=jammed action=restarted recovered=$recovered"
 }
