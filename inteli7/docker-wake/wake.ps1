@@ -16,6 +16,7 @@ function Write-Step($text) { Write-Host ("{0:HH:mm:ss} {1}" -f (Get-Date), $text
 
 # Runs a command with a time limit. A stuck network never answers.
 function Invoke-Limited([string]$File, [string[]]$Arguments, [int]$Seconds) {
+    Write-Verbose "$File $Arguments (limit ${Seconds}s)" -Verbose
     $out = New-TemporaryFile
     $err = New-TemporaryFile
     try {
@@ -55,6 +56,9 @@ function Write-Result($text) {
     Add-Content $Log $line
     Write-Step "Logged: $line"
 }
+
+# Everything the run prints, and any error, kept for when the log line is missing.
+Start-Transcript -Path ([IO.Path]::ChangeExtension($Log, 'transcript.txt')) -Append | Out-Null
 
 try {
     if (-not (Get-Process 'Docker Desktop' -ErrorAction SilentlyContinue)) {
@@ -99,3 +103,4 @@ catch {
     Write-Result "result=error message=$($_.Exception.Message -replace '\s+', ' ')"
     throw
 }
+finally { Stop-Transcript | Out-Null }

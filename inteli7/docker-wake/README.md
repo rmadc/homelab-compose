@@ -18,6 +18,8 @@ pwsh .\inteli7\docker-wake\deploy.ps1 -Apply
 
 `%LOCALAPPDATA%\homelab\docker-wake\wake.log`, one line per wake:
 
+`wake.transcript.txt` beside it records each step of every run.
+
 | `result` | Meaning |
 | --- | --- |
 | `ok` | a network could be created |

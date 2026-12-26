@@ -7,7 +7,7 @@ given. Run it from a normal terminal on INTELi7.
   pwsh inteli7/docker-wake/deploy.ps1 -Apply    copy and register
 
 The copy's DEPLOYED file holds the commit and the hash of every file, and
-deploys.log keeps one line per run. wake.log is kept.
+deploys.log keeps one line per run. wake.log and its transcript are kept.
 #>
 param(
     [switch]$Apply,
@@ -31,7 +31,7 @@ if (-not $Apply) {
 
 Write-Output "Copying $commit to $Destination"
 New-Item -ItemType Directory -Force $Destination | Out-Null
-Get-ChildItem $Destination -Force | Where-Object Name -notin 'deploys.log', 'wake.log' | Remove-Item -Recurse -Force
+Get-ChildItem $Destination -Force | Where-Object Name -notin 'deploys.log', 'wake.log', 'wake.transcript.txt' | Remove-Item -Recurse -Force
 
 $tar = Join-Path ([IO.Path]::GetTempPath()) "docker-wake-$commit.tar"
 Set-Location (git rev-parse --show-toplevel)
@@ -40,7 +40,7 @@ tar -xf $tar -C $Destination; Assert-Success 'tar'
 Remove-Item $tar
 
 Set-Location $Destination
-$hashes = Get-ChildItem -File -Force | Where-Object Name -notin 'deploys.log', 'wake.log' |
+$hashes = Get-ChildItem -File -Force | Where-Object Name -notin 'deploys.log', 'wake.log', 'wake.transcript.txt' |
     Sort-Object Name | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_).Hash.ToLower(), $_.Name }
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 Set-Content DEPLOYED (@("commit $commit", "deployed $stamp") + $hashes)
