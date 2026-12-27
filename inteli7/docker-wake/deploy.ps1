@@ -53,7 +53,12 @@ $trigger.Delay = 'PT1M'
 $trigger.Subscription = '<QueryList><Query Id="0" Path="System"><Select Path="System">' +
     "*[System[Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1]]" +
     '</Select></Query></QueryList>'
-$action = New-ScheduledTaskAction -Execute 'pwsh.exe' `
+# Task Scheduler does not find a Store-installed pwsh by name (0x80070002). The
+# alias path stays the same across updates; the package folder does not.
+$pwsh = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\pwsh.exe'
+if (-not (Test-Path $pwsh)) { $pwsh = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe' }
+if (-not (Test-Path $pwsh)) { throw 'pwsh.exe not found. Install PowerShell 7.' }
+$action = New-ScheduledTaskAction -Execute $pwsh `
     -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -File `"$(Join-Path $Destination 'wake.ps1')`""
 # Docker Desktop belongs to the signed-in session, so the task runs there.
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive
