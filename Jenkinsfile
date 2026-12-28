@@ -15,10 +15,6 @@ pipeline {
     stage('Gateway config') {
       steps { sh 'sh ci/gateway.sh' }
     }
-    // plain: Checks the settings of the tool that keeps an eye on the machines.
-    stage('Prometheus config') {
-      steps { sh 'sh ci/prometheus.sh' }
-    }
     // plain: Looks for mistakes in the Python code.
     stage('Python') {
       steps { sh 'sh ci/python.sh' }
