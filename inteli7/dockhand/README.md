@@ -2,7 +2,7 @@
 
 The web UI that deploys Compose stacks from git. It runs on INTELi7 and uses
 that machine's Docker socket. octopi connects to it through an agent declared in
-`nixos-config`.
+`homelab-nixos`.
 
 Dockhand cannot deploy itself, so this stack has its own script.
 
