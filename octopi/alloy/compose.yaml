@@ -1,5 +1,5 @@
 # Alloy on octopi: sends the Docker logs of the nexus-audio Compose project
-# (HOME) to Loki in the cluster. Deployed by Dockhand: see README.md.
+# (HOME) to Loki in the cluster. Deployed by hand: see README.md.
 name: alloy-octopi
 
 services:
