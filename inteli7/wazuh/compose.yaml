@@ -82,7 +82,7 @@ services:
     hostname: wazuh.dashboard
     restart: always
     ports:
-      # Port 443 belongs to the Caddy gateway.
+      # Only this PC can reach it.
       - "127.0.0.1:5601:5601"
     environment:
       - INDEXER_USERNAME=admin
