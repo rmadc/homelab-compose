@@ -17,10 +17,7 @@ Ask what deploys it.
 | `homelab-terraform` (private) | Terraform | settings of services that have an API |
 | `homelab-k8s` | Argo CD | what runs in the cluster |
 | `homelab-ansible` (private) | Ansible | setup of the machines Ansible manages |
-| `nixos-config` | its own rebuild | host configuration of the other machines |
-
-`nixos-config` still holds older stacks under `containers/`. Each one moves here
-when there is another reason to change it. Nothing new goes there.
+| `homelab-nixos` | its own rebuild | host configuration of the other machines |
 
 ## Stacks
 

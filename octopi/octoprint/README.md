@@ -25,4 +25,4 @@ and, if none arrives in 10 seconds, kills mjpg-streamer so the image restarts it
 The container's health status says nothing about OctoPrint itself.
 
 Data, plugins and recovery are described in
-[octopi operations](https://github.com/rmadc/nixos-config/blob/main/docs/octopi-operations.md).
+[octopi operations](https://github.com/rmadc/homelab-nixos/blob/main/docs/octopi-operations.md).
