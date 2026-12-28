@@ -29,6 +29,7 @@ when there is another reason to change it. Nothing new goes there.
 | [inteli7/dockhand](inteli7/dockhand/README.md) | no, by its own script |
 | [inteli7/semaphore](inteli7/semaphore/README.md) | no, by its own script |
 | [inteli7/wazuh](inteli7/wazuh/README.md) | no, by its own script |
+| [octopi/alloy](octopi/alloy/README.md) | not yet |
 | [octopi/gateway](octopi/gateway/README.md) | yes |
 | [octopi/semaphore](octopi/semaphore/README.md) | yes |
 | [octopi/octoprint](octopi/octoprint/README.md) | not yet |
