@@ -14,7 +14,7 @@ of this repository, on a clean `main`:
 ```powershell
 git archive -o alloy.tar HEAD:octopi/alloy
 scp alloy.tar octoprint:alloy.tar
-ssh octoprint "rm -rf alloy-octopi && mkdir alloy-octopi && tar -xf alloy.tar -C alloy-octopi && rm alloy.tar && cd alloy-octopi && { echo commit $(git rev-parse HEAD); sha256sum *; } > DEPLOYED && docker compose up -d"
+ssh octoprint "rm -rf alloy-octopi && mkdir alloy-octopi && tar -xf alloy.tar -C alloy-octopi && rm alloy.tar && cd alloy-octopi && { echo commit $(git rev-parse HEAD); sha256sum *.*; } > DEPLOYED && docker compose up -d"
 Remove-Item alloy.tar
 ```
 
