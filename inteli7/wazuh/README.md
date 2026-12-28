@@ -37,8 +37,7 @@ changed, keep the local changes and deploy.
 
 ## Open it
 
-`https://wazuh.192-168-1-37.nip.io` through the INTELi7 gateway, or
-`https://127.0.0.1:5601`. Log in as `admin` with `WAZUH_ADMIN_PASSWORD` from
+`https://127.0.0.1:5601`, on INTELi7 itself. Log in as `admin` with `WAZUH_ADMIN_PASSWORD` from
 `.env`. If the browser shows error 500 after a password change, delete the
 cookies of that address.
 
