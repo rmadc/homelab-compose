@@ -1,0 +1,40 @@
+// octopi: the Nexus containers write to the Docker log. Alloy runs as a
+// container with the Docker socket mounted read-only.
+//   LOG_HOST  the machine name, the host label
+//   LOKI_URL  where Loki takes pushes
+
+discovery.docker "nexus" {
+  host = "unix:///var/run/docker.sock"
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=nexus-audio"]
+  }
+}
+
+discovery.relabel "nexus" {
+  targets = discovery.docker.nexus.targets
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "role"
+  }
+  rule {
+    target_label = "host"
+    replacement  = sys.env("LOG_HOST")
+  }
+}
+
+loki.source.docker "nexus" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.nexus.output
+  forward_to = [loki.write.docker.receiver]
+}
+
+loki.write "docker" {
+  endpoint {
+    url = sys.env("LOKI_URL")
+  }
+  wal {
+    enabled         = true
+    max_segment_age = "720h"
+  }
+}

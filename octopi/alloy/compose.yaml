@@ -1,0 +1,36 @@
+# Alloy on octopi: sends the Docker logs of the nexus-audio Compose project
+# (HOME) to Loki in the cluster. Deployed by Dockhand: see README.md.
+name: alloy-octopi
+
+services:
+  alloy:
+    image: grafana/alloy:v1.22.0
+    command:
+      - run
+      - /etc/alloy/docker-octopi.alloy
+      - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --disable-reporting
+      # The disk buffer in loki.write is still an experimental Alloy feature.
+      - --stability.level=experimental
+    # Host network so 127.0.0.1:12345 is only reachable on octopi itself.
+    network_mode: host
+    # octopi asks the operator's DNS, which does not know the cluster's names.
+    extra_hosts:
+      - "loki.clusterfuck.ra.mad:192.168.1.11"
+    environment:
+      LOG_HOST: octopi
+      LOKI_URL: https://loki.clusterfuck.ra.mad/loki/api/v1/push
+    volumes:
+      # The lab's root is the only certificate this needs to trust.
+      - ./ra-root-ca.crt:/etc/ssl/certs/ca-certificates.crt:ro
+      - ./docker-octopi.alloy:/etc/alloy/docker-octopi.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-octopi-data:/var/lib/alloy/data
+    # octopi has 1.8 GB of RAM and other workloads.
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  alloy-octopi-data:
+    name: alloy-octopi-data
