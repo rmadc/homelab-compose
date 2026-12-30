@@ -8,6 +8,7 @@ its own login.
 |---|---|
 | `https://nexus.ra.mad` | the Nexus Audio dashboard (HOME, on the host) |
 | `https://semaphore.ra.mad` | Semaphore |
+| `https://vault.ra.mad` | the spare Vault, only while it runs (homelab-nixos) |
 
 Each name needs a DNS record pointing at octopi.
 
