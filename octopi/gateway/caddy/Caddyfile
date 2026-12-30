@@ -38,3 +38,6 @@ semaphore.ra.mad {
   import own_cert
   reverse_proxy semaphore:3000
 }
+
+# Usually none: see compose.yaml.
+import /sites/*.caddy

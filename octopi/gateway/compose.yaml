@@ -14,6 +14,9 @@ services:
       # The folder, not the file: a replaced file would leave a file mount behind.
       # Needs an agent whose stacks path is the same inside and on the host.
       - ./caddy:/etc/caddy:ro
+      # Sites that octopi itself adds: the spare Vault, while it runs
+      # (homelab-nixos, modules/ra-mad-vault-spare.nix). Usually empty.
+      - /var/lib/vault-spare/caddy:/sites:ro
       # Caddy's own certificate authority and certificates.
       - data:/data
       - config:/config
