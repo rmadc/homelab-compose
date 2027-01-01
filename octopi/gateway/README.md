@@ -14,10 +14,11 @@ Each name needs a DNS record pointing at octopi.
 
 ## Certificates
 
-Caddy signs them itself, so a browser warns until you accept the exception or
-trust the root in the `data` volume
-(`/data/caddy/pki/authorities/octopi/root.crt`). Losing the volume makes a new
-authority.
+Caddy gets them from the home Vault over ACME and renews them itself, so any
+device that trusts the home root (`ra-root-ca.crt`, its public certificate)
+opens these names without a warning. A certificate lasts 90 days; renewing needs
+Vault unsealed. The spare Vault's site keeps its own certificate, made from the
+copy it restores, and needs none of this.
 
 ## Deploy
 

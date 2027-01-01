@@ -4,30 +4,24 @@
   servers {
     protocols h1 h2
   }
-  # Long lifetimes, so a browser exception stays valid for a year.
-  pki {
-    # Its own name. Caddy's default name is the same on every install,
-    # and a browser that trusts another Caddy rejects this one.
-    ca octopi {
-      name "octopi gateway"
-      root_cn "octopi gateway root"
-      intermediate_cn "octopi gateway intermediate"
-      intermediate_lifetime 1825d
-    }
-  }
 }
 
-(own_cert) {
+# Certificates come from the lab's own authority (Vault), over ACME
+# (homelab-terraform, vault/). Vault proves each name by calling back on 443:
+# port 80 is OctoPrint's.
+(lab_cert) {
   tls {
-    issuer internal {
-      ca octopi
-      lifetime 8760h
+    issuer acme {
+      dir https://vault.clusterfuck.ra.mad/v1/pki/roles/machine-certificate-role/acme/directory
+      # CADDY_FOLDER is set only by CI, which checks this file where it lies.
+      trusted_roots {$CADDY_FOLDER:/etc/caddy}/ra-root-ca.crt
+      disable_http_challenge
     }
   }
 }
 
 nexus.ra.mad {
-  import own_cert
+  import lab_cert
   reverse_proxy host.docker.internal:32127 {
     # Events are a live stream.
     flush_interval -1
@@ -35,7 +29,7 @@ nexus.ra.mad {
 }
 
 semaphore.ra.mad {
-  import own_cert
+  import lab_cert
   reverse_proxy semaphore:3000
 }
 
