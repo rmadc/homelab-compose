@@ -13,7 +13,8 @@
   tls {
     issuer acme {
       dir https://vault.clusterfuck.ra.mad/v1/pki/roles/machine-certificate-role/acme/directory
-      trusted_roots /etc/caddy/ra-root-ca.crt
+      # CADDY_FOLDER is set only by CI, which checks this file where it lies.
+      trusted_roots {$CADDY_FOLDER:/etc/caddy}/ra-root-ca.crt
       disable_http_challenge
     }
   }
