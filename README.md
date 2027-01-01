@@ -28,7 +28,6 @@ Ask what deploys it.
 | [inteli7/wazuh](inteli7/wazuh/README.md) | no, by its own script |
 | [octopi/alloy](octopi/alloy/README.md) | no, by hand |
 | [octopi/gateway](octopi/gateway/README.md) | yes |
-| [octopi/semaphore](octopi/semaphore/README.md) | yes |
 | [octopi/octoprint](octopi/octoprint/README.md) | not yet |
 
 [inteli7/docker-wake](inteli7/docker-wake/README.md) is not a stack: it keeps Docker
