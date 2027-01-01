@@ -9,6 +9,9 @@ services:
       - "443:443"
     # HOME uses host networking, so it is reached through the host.
     extra_hosts: ["host.docker.internal:host-gateway"]
+    # The lab's name servers, to find Vault: octopi itself asks the ISP's, which
+    # knows nothing of ra.mad. The second is octopi's own copy.
+    dns: [192.168.1.10, 192.168.1.81]
     command: [caddy, run, --config, /etc/caddy/Caddyfile, --adapter, caddyfile, --watch]
     volumes:
       # The folder, not the file: a replaced file would leave a file mount behind.
