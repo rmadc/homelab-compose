@@ -7,7 +7,8 @@ terminal on INTELi7.
   pwsh inteli7/semaphore/deploy.ps1 -Apply    copy and start
 
 The first -Apply asks for a new admin password and makes the encryption key.
-Both stay in ~/.config/semaphore-secrets.
+Each -Apply also reads the Keycloak client secret from Vault (log in first:
+vault login -method=oidc). All stay in ~/.config/semaphore-secrets.
 
 The copy's DEPLOYED file holds the commit and the hash of every file, and
 deploys.log keeps one line per run.
@@ -46,6 +47,15 @@ if (-not (Test-Path $keyFile)) {
     Set-Content $keyFile ([Convert]::ToBase64String($bytes)) -NoNewline
 }
 
+# Read each time, so that a new secret reaches Semaphore. Vault being down does
+# not stop a deploy that already has one.
+$oidcFile = Join-Path $secrets 'oidc_client_secret'
+$env:VAULT_ADDR = 'https://vault.ra.mad'
+$oidc = vault kv get -mount=secret -field=client-secret apps/semaphore/oidc-client
+if (-not $LASTEXITCODE) { Set-Content $oidcFile $oidc -NoNewline }
+elseif (Test-Path $oidcFile) { Write-Warning 'Vault did not answer. Keeping the stored Keycloak secret.' }
+else { throw 'No Keycloak secret. Apply homelab-terraform keycloak/, then: vault login -method=oidc' }
+
 Write-Output "Copying $commit to $Destination"
 New-Item -ItemType Directory -Force $Destination | Out-Null
 Get-ChildItem $Destination -Force | Where-Object Name -ne 'deploys.log' | Remove-Item -Recurse -Force
@@ -62,8 +72,9 @@ $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 Set-Content DEPLOYED (@("commit $commit", "deployed $stamp") + $hashes)
 
 Write-Output 'Starting the container. The first time, it downloads about 1.5 GB.'
-docker compose up -d
+# Recreated, because the folder it mounts from is new.
+docker compose up -d --force-recreate
 $result = $LASTEXITCODE
 Add-Content deploys.log "$stamp $commit exit=$result"
 if ($result) { throw 'docker compose failed.' }
-Write-Output 'Done: http://localhost:3003 (give it half a minute)'
+Write-Output 'Done: https://semaphore.ra.mad, once inteli7/gateway runs (give it half a minute)'

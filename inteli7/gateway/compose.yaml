@@ -1,0 +1,20 @@
+# The front door of INTELi7: HTTPS for what runs here.
+# Deployed by deploy.ps1. See README.md.
+name: gateway
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      # Caddy's certificates and its account with Vault.
+      - data:/data
+      - config:/config
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes:
+  data:
+  config:

@@ -18,9 +18,23 @@ services:
       # loses them.
       SEMAPHORE_ACCESS_KEY_ENCRYPTION_FILE: /run/secrets/access_key
       SEMAPHORE_MAX_PARALLEL_TASKS: "1"
+      # Sign in through Keycloak (homelab-terraform, keycloak/). The key
+      # "keycloak" is also part of the redirect address. The admin password
+      # above still works, for when Keycloak is down.
+      SEMAPHORE_OIDC_PROVIDERS: >-
+        {"keycloak": {"display_name": "Sign in with Keycloak",
+        "provider_url": "https://keycloak.clusterfuck.ra.mad/realms/home",
+        "client_id": "semaphore",
+        "client_secret_file": "/run/secrets/oidc_client_secret",
+        "redirect_url": "https://semaphore.ra.mad/api/auth/oidc/keycloak/redirect",
+        "username_claim": "preferred_username",
+        "name_claim": "name"}}
+      # Trust the home root as well as the public ones, to reach Keycloak.
+      SSL_CERT_DIR: /etc/semaphore-ca
     volumes:
       - data:/var/lib/semaphore
       - config:/etc/semaphore
+      - ./ra-root-ca.crt:/etc/semaphore-ca/ra-root-ca.crt:ro
       # Secrets live on this PC, not in git. A missing file stops the start.
       - type: bind
         source: ${USERPROFILE}/.config/semaphore-secrets/admin_password
@@ -31,6 +45,12 @@ services:
       - type: bind
         source: ${USERPROFILE}/.config/semaphore-secrets/access_key
         target: /run/secrets/access_key
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${USERPROFILE}/.config/semaphore-secrets/oidc_client_secret
+        target: /run/secrets/oidc_client_secret
         read_only: true
         bind:
           create_host_path: false

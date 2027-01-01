@@ -1,0 +1,22 @@
+{
+  admin off
+  auto_https disable_redirects
+  servers {
+    protocols h1 h2
+  }
+}
+
+# Certificates come from the lab's own authority (Vault), over ACME
+# (homelab-terraform, vault/). Vault proves each name by calling back on 443.
+semaphore.ra.mad {
+  tls {
+    issuer acme {
+      dir https://vault.clusterfuck.ra.mad/v1/pki/roles/machine-certificate-role/acme/directory
+      # CADDY_FOLDER is set only by CI, which checks this file where it lies.
+      trusted_roots {$CADDY_FOLDER:/etc/caddy}/ra-root-ca.crt
+      disable_http_challenge
+    }
+  }
+  # Semaphore publishes on this PC only.
+  reverse_proxy host.docker.internal:3003
+}
