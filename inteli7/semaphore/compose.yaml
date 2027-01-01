@@ -1,4 +1,4 @@
-# Semaphore on INTELi7: a trial beside the one on octopi, to compare run times.
+# Semaphore on INTELi7: runs the lab's Ansible and Terraform jobs.
 # Deployed by deploy.ps1. See README.md.
 name: semaphore
 

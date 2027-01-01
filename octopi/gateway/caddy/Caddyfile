@@ -28,10 +28,5 @@ nexus.ra.mad {
   }
 }
 
-semaphore.ra.mad {
-  import lab_cert
-  reverse_proxy semaphore:3000
-}
-
 # Usually none: see compose.yaml.
 import /sites/*.caddy

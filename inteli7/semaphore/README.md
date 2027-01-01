@@ -1,7 +1,6 @@
 # Semaphore on INTELi7
 
-A trial, to see whether Ansible runs faster from this PC than from
-[octopi](../../octopi/semaphore/README.md). Keep one of the two afterwards.
+The lab's Semaphore. Its jobs run only while this PC is on.
 
 **Do not run jobs on both at once.** Each queues only its own jobs, so two runs
 could restart two cluster servers together.
