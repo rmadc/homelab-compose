@@ -1,11 +1,12 @@
 # Homelab Compose stacks
 
-Compose stacks for the homelab, one folder per stack: `<host>/<stack>/`. A stack
-here is meant to be deployed from this repository by Dockhand.
+Compose stacks for the homelab, one folder per stack: `<host>/<stack>/`.
+The table below identifies which are managed by Dockhand and which use a script
+or another deployment path. Each stack README gives its procedure.
 
-Change a stack here and let Dockhand sync it; do not edit it in Dockhand. When
-moving a running stack, keep its project and volume names: under new names it
-starts with empty volumes.
+Change the committed files here, then deploy using that stack's procedure; do
+not edit a managed copy by hand. When moving a running stack, keep its project
+and volume names: under new names it starts with empty volumes.
 
 ## Where things go
 
